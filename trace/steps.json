@@ -1,0 +1,60 @@
+{
+  "problem": "PC-91335",
+  "scope": "Selected technical tool input and output excerpts from the primary session, UTC. Some commands are parts of the same call. The numerical matrix experiment was an auxiliary check of Section 6. The proof is analytic. Parallel sessions omitted.",
+  "events": [
+    {
+      "start_utc": "2026-12-29T20:54:23.082Z",
+      "input_excerpt": "python3.11 -IB bounds.py",
+      "returned_utc": "2026-12-29T20:54:23.150Z",
+      "output_excerpt": "d                  Yu        root    filtered       best\n         2   0.9194585   0.8561761   1.5934615   0.8561761\n         3   1.1580264   1.0663072   1.8455294   1.0663072\n         4   1.3385828   1.2230145   2.0164609   1.2230145\n         9   1.8670776   1.6715418   2.4219004   1.6715418\n        16   2.2303110   1.9719862   2.6133333   1.9719862\n        25   2.4910353   2.1840967   2.7006997   2.1840967\n       100   3.1362536   2.6973822   2.6956806   2.6956806\n      1000   3.6984743   3.1322697   2.3537905   2.3537905\n     10000   3.9015073   3.2866865   2.1303949   2.1303949\n1000000000000   3.9999900   3.3611036   2.0000140   2.0000140\n100000000000000000000   4.0000000   3.3611111   2.0000000   2.0000000"
+    },
+    {
+      "start_utc": "2026-12-29T20:56:25.587Z",
+      "input_excerpt": "python3.11 -IB controls.py",
+      "returned_utc": "2026-12-29T20:56:25.800Z",
+      "output_excerpt": "d=2 passed seven probe checks\nd=3 passed seven probe checks\nd=4 passed seven probe checks\nd=5 passed seven probe checks\nAdditional dimension checks passed"
+    },
+    {
+      "start_utc": "2026-12-29T20:56:42.712Z",
+      "input_excerpt": "import numpy as np\nrng=np.random.default_rng(5501)\nadj=lambda x:x.conj().T\ndef tr(x):return np.trace(x).real\ndef mat(n):return rng.normal(size=(n,n))+1j*rng.normal(size=(n,n))\ndef f(H,func):\n    v,U=np.linalg.eigh(H)\n    return (U*func(v))@adj(U)\nfor k in range(600):\n    n=k%6+2\n    D=mat(n)\n    D=(D+adj(D))/2\n    E=mat(n)\n    scale=np.sqrt(np.linalg.eigvalsh(D@D+E@adj(E))[-1])\n    if k%2:scale*=1.1\n    D,E=D/scale,E/scale\n    K=D@D+E@adj(E)\n    G=mat(n)\n    if k%3==0:G[-1]=0\n    G=G@adj(G)/n\n    I=np.eye(n)\n    Q=K@K+D@(K-D@D)@D\n    eta=2*np.sqrt(n)+.5\n    alpha=(1-1.25/eta)/eta\n    F=np.linalg.inv(I-(1-alpha*eta)*K)\n    assert tr(F@Q)<=1.25*tr(F@K@K)+1e-10\n    R=f(I-K,lambda x:np.sqrt(np.maximum(x,0)))\n    eig=np.maximum(np.linalg.eigvalsh(R@G@R/4),0)\n    for t in (0.01,.1,1.,2.):\n        slack=np.maximum(np.sqrt(t)-np.sqrt(eig),0)@np.maximum(np.sqrt(t)-np.sqrt(eig),0)\n        assert tr(G@(eta*K-Q)) >= 4*eta*t*tr(K)-4*slack/alpha-1e-8\nprint('600 matrix tests passed including 300 boundary contractions and 200 singular weights')",
+      "returned_utc": "2026-12-29T20:56:42.862Z",
+      "output_excerpt": "600 matrix tests passed including 300 boundary contractions and 200 singular weights"
+    },
+    {
+      "start_utc": "2026-12-29T20:56:51.231Z",
+      "input_excerpt": "shasum -a 256 proof.md controls.py bounds.py",
+      "returned_utc": "2026-12-29T20:56:51.324Z",
+      "output_excerpt": "e58f3bab0c5e16752753e91f325211e84f227193730a22b8cc5a98d884c57e10  proof.md\n55bd07ffd156a81435b77f1307be6edbf078a4ddfc39e8035f32930978fc1f23  controls.py\n5576e831a66f083a15c8c824ac2bb16f6f80a9904a1932d31302c57ca1f21309  bounds.py"
+    },
+    {
+      "start_utc": "2026-12-29T20:57:15.678Z",
+      "input_excerpt": "from decimal import getcontext\nfrom runpy import run_path\ncaps=run_path('bounds.py')['caps']\ngetcontext().prec=100\nfor d in (2,4,100,10000):print(d,*[f'{x:.6f}' for x in caps(d)])",
+      "returned_utc": "2026-12-29T20:57:15.738Z",
+      "output_excerpt": "2 0.919458 0.856176 1.593461\n4 1.338583 1.223015 2.016461\n100 3.136254 2.697382 2.695681\n10000 3.901507 3.286686 2.130395"
+    },
+    {
+      "start_utc": "2026-12-29T20:57:24.608Z",
+      "input_excerpt": "python3.11 -IB bounds.py",
+      "returned_utc": "2026-12-29T20:57:24.972Z",
+      "output_excerpt": "d                  Yu        root    filtered       best\n         2   0.9194585   0.8561761   1.5934615   0.8561761\n         3   1.1580264   1.0663072   1.8455294   1.0663072\n         4   1.3385828   1.2230145   2.0164609   1.2230145\n         9   1.8670776   1.6715418   2.4219004   1.6715418\n        16   2.2303110   1.9719862   2.6133333   1.9719862\n        25   2.4910353   2.1840967   2.7006997   2.1840967\n       100   3.1362536   2.6973822   2.6956806   2.6956806\n      1000   3.6984743   3.1322697   2.3537905   2.3537905\n     10000   3.9015073   3.2866865   2.1303949   2.1303949\n1000000000000   3.9999900   3.3611036   2.0000140   2.0000140\n100000000000000000000   4.0000000   3.3611111   2.0000000   2.0000000\nChecks passed."
+    },
+    {
+      "start_utc": "2026-12-29T20:57:24.608Z",
+      "input_excerpt": "python3.11 -IB controls.py",
+      "returned_utc": "2026-12-29T20:57:24.972Z",
+      "output_excerpt": "d=2 passed seven probe checks\nd=3 passed seven probe checks\nd=4 passed seven probe checks\nd=5 passed seven probe checks\nAdditional dimension checks passed"
+    },
+    {
+      "start_utc": "2026-12-29T20:57:24.608Z",
+      "input_excerpt": "from runpy import run_path\nimport numpy as np\ncheck=run_path('controls.py')['check']\npsi=np.zeros((16,1))\npsi[[0,12]]=1/np.sqrt(2)\ntry:\n    check(2,'Bell',psi)\nexcept AssertionError:\n    print('Rejected entangled Bell pair with negative partial transpose')\nelse:\n    raise AssertionError('negative control was accepted')",
+      "returned_utc": "2026-12-29T20:57:24.972Z",
+      "output_excerpt": "Rejected entangled Bell pair with negative partial transpose"
+    },
+    {
+      "start_utc": "2026-12-29T20:57:24.608Z",
+      "input_excerpt": "from decimal import getcontext\nfrom runpy import run_path\nfrom pathlib import Path\ngetcontext().prec=100\ncaps=run_path('bounds.py')['caps']\nfor d in (2,4,100,10000):\n    row='| '+format(d,',')+' | '+' | '.join(f'{x:.6f}' for x in caps(d))+' |'\n    assert row in Path('README.md').read_text()\n    print(row)",
+      "returned_utc": "2026-12-29T20:57:24.972Z",
+      "output_excerpt": "| 2 | 0.919458 | 0.856176 | 1.593461 |\n| 4 | 1.338583 | 1.223015 | 2.016461 |\n| 100 | 3.136254 | 2.697382 | 2.695681 |\n| 10,000 | 3.901507 | 3.286686 | 2.130395 |"
+    }
+  ]
+}
